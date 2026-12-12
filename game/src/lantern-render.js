@@ -53,11 +53,15 @@ export function drawEmberShard(ctx, cx, cy, tile, pulseSeconds) {
   const flicker = 1 + Math.sin(pulseSeconds * 3 + cx * 0.7 + cy) * 0.12;
   const r = tile * 0.26 * flicker;
   ctx.save();
-  const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, tile * 0.7);
-  halo.addColorStop(0, 'rgba(255,150,50,0.5)');
+  // A soft, small warm-amber halo — deliberately tighter and warmer than the
+  // EXIT portal's broad teal glow, so a lit shard reads as treasure, not exit.
+  const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, tile * 0.85);
+  halo.addColorStop(0, 'rgba(255,150,50,0.55)');
   halo.addColorStop(1, 'rgba(255,150,50,0)');
   ctx.fillStyle = halo;
-  ctx.fillRect(cx - tile * 0.7, cy - tile * 0.7, tile * 1.4, tile * 1.4);
+  ctx.fillRect(cx - tile * 0.85, cy - tile * 0.85, tile * 1.7, tile * 1.7);
+  ctx.shadowColor = 'rgba(255,150,50,0.9)';
+  ctx.shadowBlur = 10;
   ctx.fillStyle = '#ff9a3c';
   ctx.beginPath();
   ctx.moveTo(cx, cy - r);
@@ -451,6 +455,36 @@ export function drawOverlayPanel(ctx, title, lines, accentColor) {
   ctx.restore();
 }
 
+/**
+ * The title as a compact banner along the bottom of the maze area, not a
+ * full-screen card: the staged run stays live and lit above it — explorer,
+ * lantern glow and revealed corridors all clear of the band — while the name
+ * stays large and crisp enough to read at a glance.
+ */
+export function drawTitleBanner(ctx) {
+  ctx.save();
+  const width = 668;
+  const height = 108;
+  const x = MAZE_AREA.x + (MAZE_AREA.width - width) / 2;
+  const y = MAZE_AREA.y + MAZE_AREA.height - height - 16;
+  ctx.fillStyle = 'rgba(16,13,30,0.96)';
+  ctx.fillRect(x, y, width, height);
+  ctx.strokeStyle = '#e8b93e';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x, y, width, height);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd98a';
+  ctx.font = 'bold 42px Georgia, serif';
+  ctx.fillText('MOONVAULT — The Sunken Maze', x + width / 2, y + 46);
+  ctx.fillStyle = '#f5ead2';
+  ctx.font = '15px Georgia, serif';
+  ctx.fillText('Find the brass key · Keep the lantern lit · Reach the glowing EXIT', x + width / 2, y + 70);
+  ctx.fillStyle = '#8ffce9';
+  ctx.font = 'bold 15px Georgia, serif';
+  ctx.fillText('Press ENTER or click to descend', x + width / 2, y + 93);
+  ctx.restore();
+}
+
 /** Draw the whole stage for one frame of the given game state. */
 export function drawGameScene(ctx, state) {
   ctx.fillStyle = '#07070f';
@@ -474,14 +508,7 @@ export function drawGameScene(ctx, state) {
   applyLanternDarkness(ctx, state, origin);
   drawHudPanel(ctx, state);
   if (state.screen === 'title') {
-    drawOverlayPanel(ctx, 'MOONVAULT', [
-      '— The Sunken Maze —',
-      'A drowned vault, one lantern, and a gate that wants a brass key.',
-      'Gather ember shards to keep your lantern burning.',
-      'Mind the ► one-way gates — they never let you back.',
-      'Reach the glowing EXIT portal before your light dies down.',
-      'Press ENTER or click to descend',
-    ], '#ffd98a');
+    drawTitleBanner(ctx);
   } else if (state.screen === 'levelComplete') {
     drawOverlayPanel(ctx, 'LEVEL COMPLETE', [
       `${state.levelName} — escaped!`,

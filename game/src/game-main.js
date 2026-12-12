@@ -192,12 +192,28 @@ export function computeShowcaseRoute() {
   return { toKey: toKey || [], keyToExit: keyToExit || [] };
 }
 
-/** Stage the title scene: a fresh vault, the explorer at its door, map barely lit. */
+/**
+ * Stage the title scene as a run already under way, so the cover sells live
+ * gameplay behind its compact banner: walk the real route to the nearest ember
+ * shard (12 steps from the door), then six more steps toward the brass key —
+ * 18 steps in all, one shard gathered, the lantern a little below full, the
+ * minimap filled along the walked corridors and the explorer lit mid-maze.
+ */
 export function stageStartScene() {
   state = createLevelState(0);
-  state.screen = 'title';
   state.frozen = true;
-  state.pulseSeconds = 1.6;
+  let shardRoute = null;
+  for (const shard of state.maze.shards) {
+    const path = findPathThroughMaze(state.maze, 0, 0, shard.x, shard.y);
+    if (path && (!shardRoute || path.length < shardRoute.length)) shardRoute = path;
+  }
+  if (shardRoute) walkPathInstantly(shardRoute, true);
+  const toKeyFromHere = findPathThroughMaze(state.maze, state.explorer.cellX, state.explorer.cellY, state.maze.key.x, state.maze.key.y) || [];
+  walkPathInstantly(toKeyFromHere.slice(0, Math.max(0, 18 - state.explorer.stepsTaken)), true);
+  state.elapsedSeconds = 37;
+  state.pulseSeconds = 2.2;
+  state.screen = 'title';
+  state.message = 'Ember shard gathered — the brass key lies deeper in the dark.';
 }
 
 /** Stage mid-exploration: a real wander toward the key and a shard, map half filled. */
