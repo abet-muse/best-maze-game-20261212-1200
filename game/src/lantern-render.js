@@ -152,7 +152,7 @@ export function drawExitPortal(ctx, maze, origin, hasKey, pulseSeconds) {
   ctx.restore();
 }
 
-/** Arrow gates across one-way passages: a brass chevron pointing the allowed way. */
+/** Arrow gates across one-way passages: a large bright brass arrow on a dark plaque, pointing the allowed way. */
 export function drawOneWayGateArrows(ctx, maze, origin) {
   const { tile } = origin;
   ctx.save();
@@ -163,15 +163,24 @@ export function drawOneWayGateArrows(ctx, maze, origin) {
     const angle = Math.atan2(dir.dy, dir.dx);
     ctx.translate(cx, cy);
     ctx.rotate(angle);
-    ctx.fillStyle = 'rgba(20,16,8,0.75)';
-    ctx.fillRect(-tile * 0.3, -tile * 0.3, tile * 0.6, tile * 0.6);
-    ctx.fillStyle = '#ffb347';
+    ctx.fillStyle = 'rgba(16,12,6,0.88)';
+    ctx.fillRect(-tile * 0.37, -tile * 0.37, tile * 0.74, tile * 0.74);
+    ctx.strokeStyle = '#ffcf5e';
+    ctx.lineWidth = Math.max(1.6, tile * 0.05);
+    ctx.strokeRect(-tile * 0.37, -tile * 0.37, tile * 0.74, tile * 0.74);
+    ctx.shadowColor = 'rgba(255,180,60,0.95)';
+    ctx.shadowBlur = 7;
+    ctx.fillStyle = '#ffd23e';
     ctx.beginPath();
-    ctx.moveTo(tile * 0.2, 0);
-    ctx.lineTo(-tile * 0.12, -tile * 0.17);
-    ctx.lineTo(-tile * 0.12, tile * 0.17);
+    ctx.moveTo(tile * 0.27, 0);
+    ctx.lineTo(-tile * 0.16, -tile * 0.24);
+    ctx.lineTo(-tile * 0.16, tile * 0.24);
     ctx.closePath();
     ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(40,24,4,0.9)';
+    ctx.lineWidth = Math.max(1.2, tile * 0.035);
+    ctx.stroke();
     ctx.rotate(-angle);
     ctx.translate(-cx, -cy);
   }
@@ -278,7 +287,7 @@ export function applyLanternDarkness(ctx, state, origin) {
   dark.fillRect(origin.x - 4, origin.y - 4, maze.cols * tile + 8, maze.rows * tile + 8);
   dark.globalCompositeOperation = 'destination-out';
   const fuelFraction = Math.max(0, Math.min(1, state.fuel / 100));
-  const glowTiles = 1.6 + 2.5 * fuelFraction;
+  const glowTiles = 1.6 + 2.5 * fuelFraction + (state.stagedGlowBoost || 0);
   const px = origin.x + (state.explorer.renderX + 0.5) * tile;
   const py = origin.y + (state.explorer.renderY + 0.5) * tile;
   const glow = dark.createRadialGradient(px, py, tile * 0.3, px, py, tile * glowTiles);
@@ -456,9 +465,11 @@ export function drawGameScene(ctx, state) {
   if (!state.maze.keyTaken) {
     drawBrassKey(ctx, origin.x + (state.maze.key.x + 0.5) * origin.tile, origin.y + (state.maze.key.y + 0.5) * origin.tile, origin.tile, state.pulseSeconds);
   }
+  drawStoneWalls(ctx, state.maze, origin);
+  // Portal and gate arrows draw after the walls so the EXIT sign and the brass
+  // arrow plaques sit on top of the wall line they straddle, never clipped by it.
   drawExitPortal(ctx, state.maze, origin, state.maze.keyTaken, state.pulseSeconds);
   drawOneWayGateArrows(ctx, state.maze, origin);
-  drawStoneWalls(ctx, state.maze, origin);
   drawExplorerWithLantern(ctx, state.explorer, origin);
   applyLanternDarkness(ctx, state, origin);
   drawHudPanel(ctx, state);

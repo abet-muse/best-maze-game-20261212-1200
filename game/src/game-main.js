@@ -46,6 +46,7 @@ export function createLevelState(levelIndex) {
     totalElapsedSeconds: 0,
     totalShards: 0,
     frozen: false,
+    stagedGlowBoost: 0,
   };
 }
 
@@ -221,17 +222,26 @@ export function stageExploreScene() {
   state.message = 'Halfway mapped — the key lies deeper in the dark.';
 }
 
-/** Stage the exit scene: key in hand, two stones from the glowing open gate. */
+/**
+ * Stage the exit scene on LEVEL 2, where the one-way gates live: key in hand,
+ * one stone from the glowing EXIT portal (exit at 6,12), with the north-pointing
+ * one-way gate on the 2,12–2,13 edge about three tiles west of the explorer's
+ * staged lantern light. The staged glow boost widens this scene's lantern
+ * radius through the renderer's own parameter so both the portal and the gate
+ * arrow read at a glance, without lighting the whole map.
+ */
 export function stageGateScene() {
-  state = createLevelState(0);
+  state = createLevelState(1);
   state.screen = 'playing';
   state.frozen = true;
   const { toKey, keyToExit } = computeShowcaseRoute();
   walkPathInstantly(toKey, true);
-  walkPathInstantly(keyToExit.slice(0, Math.max(0, keyToExit.length - 2)), true);
-  state.elapsedSeconds = 158;
+  walkPathInstantly(keyToExit.slice(0, Math.max(0, keyToExit.length - 1)), true);
+  state.elapsedSeconds = 226;
   state.pulseSeconds = 3.1;
-  state.message = 'The gate stands open — step through the EXIT portal!';
+  state.fuel = 88;
+  state.stagedGlowBoost = 1.5;
+  state.message = 'Key in hand at the EXIT portal — mind the ► one-way gate behind you!';
 }
 
 /** Stage the summary scene: the full run walked, level complete panel showing. */
